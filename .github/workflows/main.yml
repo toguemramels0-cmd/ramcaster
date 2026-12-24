@@ -55,7 +55,7 @@ jobs:
           Get-ChildItem $dest | Select-Object Name, Length
 
       - name: Compiler (dotnet publish)
-        working-directory: RAMCAST/RAMCAST
+        working-directory: RAMCAST
         run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 
       - name: Installer Inno Setup
@@ -73,4 +73,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: RAMCAST_Portable
-          path: RAMCAST/RAMCAST/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
+          path: RAMCAST/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
