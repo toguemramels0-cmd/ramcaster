@@ -1,0 +1,76 @@
+name: Build RAMCAST
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Télécharger les moteurs (adb, scrcpy, ffmpeg, uxplay)
+        shell: pwsh
+        run: |
+          $dest = "RAMCAST/bin_external"
+          New-Item -ItemType Directory -Force -Path $dest, tmp | Out-Null
+
+          # adb (Google Platform Tools)
+          Invoke-WebRequest "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile tmp/pt.zip
+          Expand-Archive tmp/pt.zip tmp/pt -Force
+          Copy-Item tmp/pt/platform-tools/adb.exe, tmp/pt/platform-tools/AdbWinApi.dll, tmp/pt/platform-tools/AdbWinUsbApi.dll $dest
+
+          # scrcpy (dernière release GitHub, win64)
+          $url = gh api repos/Genymobile/scrcpy/releases/latest --jq '.assets[] | select(.name | test("^scrcpy-win64-.*\\.zip$")) | .browser_download_url' | Select-Object -First 1
+          Invoke-WebRequest $url -OutFile tmp/scrcpy.zip
+          Expand-Archive tmp/scrcpy.zip tmp/scrcpy -Force
+          $sd = (Get-ChildItem tmp/scrcpy -Directory | Select-Object -First 1).FullName
+          Copy-Item "$sd/*" $dest -Recurse -Force
+          # adb de scrcpy = même version que celui de platform-tools, on garde celui de platform-tools
+          Copy-Item tmp/pt/platform-tools/adb.exe $dest -Force
+
+          # ffmpeg (BtbN, build GPL win64)
+          $url = gh api repos/BtbN/FFmpeg-Builds/releases/latest --jq '.assets[] | select(.name == "ffmpeg-master-latest-win64-gpl.zip") | .browser_download_url'
+          Invoke-WebRequest $url -OutFile tmp/ffmpeg.zip
+          Expand-Archive tmp/ffmpeg.zip tmp/ffmpeg -Force
+          Copy-Item (Get-ChildItem tmp/ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName $dest
+
+          # uxplay (optionnel : seulement si un build Windows existe dans les releases)
+          $url = gh api repos/FDH2/UxPlay/releases/latest --jq '.assets[] | select(.name | test("win";"i")) | .browser_download_url' | Select-Object -First 1
+          if ($url) {
+            Invoke-WebRequest $url -OutFile tmp/uxplay.zip
+            Expand-Archive tmp/uxplay.zip tmp/uxplay -Force
+            $ux = Get-ChildItem tmp/uxplay -Recurse -Filter uxplay.exe | Select-Object -First 1
+            if ($ux) { Copy-Item "$($ux.DirectoryName)/*" $dest -Recurse -Force }
+          } else {
+            Write-Warning "Aucun build Windows de UxPlay trouvé : AirPlay (iPhone) sera indisponible dans cette version."
+          }
+          Get-ChildItem $dest | Select-Object Name, Length
+
+      - name: Compiler (dotnet publish)
+        working-directory: RAMCAST/RAMCAST
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+
+      - name: Installer Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Générer RAMCAST_Setup.exe
+        working-directory: installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" RAMCAST_Setup.iss'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAMCAST_Setup
+          path: output/RAMCAST_Setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAMCAST_Portable
+          path: RAMCAST/RAMCAST/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/
