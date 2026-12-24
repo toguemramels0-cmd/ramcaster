@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Assets\ramcast.ico</ApplicationIcon>
+    <AssemblyName>RAMCAST</AssemblyName>
+    <RootNamespace>RAMCAST</RootNamespace>
+
+    <!-- CRITICAL: this makes the compiled output fully self-contained.        -->
+    <!-- The end user will NOT need to install .NET, VC++ redistributables,    -->
+    <!-- or anything else. Everything is embedded in the published exe/folder. -->
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SelfContainedDeploymentSupportsSourceLink>false</SelfContainedDeploymentSupportsSourceLink>
+
+    <Version>1.0.0</Version>
+    <Company>RAMCAST</Company>
+    <Product>RAMCAST</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Zeroconf" Version="3.6.11" />
+  </ItemGroup>
+
+  <!-- Third-party engines (adb.exe, scrcpy.exe, ffmpeg.exe, uxplay.exe) are  -->
+  <!-- NOT written by this project. See README_COMPILATION.md for where to   -->
+  <!-- download them and drop them here. They are copied into the published  -->
+  <!-- output automatically so the installer bundles them.                   -->
+  <ItemGroup>
+    <None Include="bin_external\**\*.*" CopyToOutputDirectory="PreserveNewest">
+      <Link>engines\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </None>
+  </ItemGroup>
+
+</Project>

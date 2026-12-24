@@ -1,0 +1,170 @@
+<Window x:Class="RAMCAST.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RAMCAST" Height="720" Width="1180"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgPrimary}">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="RAMCAST" FontSize="26" FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                <TextBlock Text="  •  Projection d'écran" FontSize="14"
+                           Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="BtnThemeToggle" Content="🌙 Mode sombre" Style="{StaticResource RamcastButton}"
+                        Margin="0,0,10,0" Click="BtnThemeToggle_Click"/>
+                <Button x:Name="BtnCheckUpdate" Content="Vérifier les mises à jour" Style="{StaticResource RamcastButton}"
+                        Click="BtnCheckUpdate_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Body -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: connection panel -->
+            <StackPanel Grid.Column="0">
+                <Border Style="{StaticResource RamcastCard}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Connexion" FontWeight="Bold" FontSize="16"
+                                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Appareils détectés" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6"/>
+                        <ListBox x:Name="DeviceList" Height="140" BorderThickness="0" Background="Transparent"/>
+
+                        <Button Content="🔍 Rechercher les appareils" Style="{StaticResource RamcastButton}"
+                                Margin="0,10,0,0" Click="BtnScan_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource RamcastCard}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Connexion Wi-Fi par code" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10"/>
+                        <TextBlock Text="IP:Port (ex: 192.168.1.20:41231)" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                        <TextBox x:Name="TxtIpPort" Margin="0,4,0,8" Padding="8"/>
+                        <TextBlock Text="Code d'association à 6 chiffres" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                        <TextBox x:Name="TxtPairCode" Margin="0,4,0,8" Padding="8"/>
+                        <Button Content="Associer l'appareil" Style="{StaticResource RamcastButton}" Click="BtnPair_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource RamcastCard}">
+                    <StackPanel>
+                        <TextBlock Text="QR Code" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10"/>
+                        <Border Background="White" Width="180" Height="180" CornerRadius="8" HorizontalAlignment="Center">
+                            <TextBlock x:Name="QrPlaceholder" Text="[QR généré au lancement]"
+                                       TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="Black" FontSize="11" Margin="10"/>
+                        </Border>
+                        <TextBlock Text="Scannez avec l'app compagnon RAMCAST (Android/iOS)"
+                                   FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Right: dashboard / preview / controls -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource RamcastCard}" Margin="0,0,0,16">
+                    <Grid>
+                        <TextBlock x:Name="PreviewPlaceholder"
+                                   Text="Aucune projection active.&#10;Sélectionnez un appareil et cliquez sur 'Démarrer la projection'."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="14"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextAlignment="Center"/>
+                        <!-- La fenêtre scrcpy s'incruste ici via son handle Win32 (voir MainWindow.xaml.cs) -->
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource RamcastCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Qualité" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <ComboBox x:Name="CmbQuality" Margin="0,4,0,0">
+                                    <ComboBoxItem Content="HD (720p)"/>
+                                    <ComboBoxItem Content="Full HD (1080p)" IsSelected="True"/>
+                                    <ComboBoxItem Content="2K (1440p)"/>
+                                    <ComboBoxItem Content="4K (2160p)"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                <TextBlock Text="FPS" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <ComboBox x:Name="CmbFps" Margin="0,4,0,0">
+                                    <ComboBoxItem Content="30" IsSelected="True"/>
+                                    <ComboBoxItem Content="60"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                <TextBlock Text="Source audio" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <ComboBox x:Name="CmbAudioSource" Margin="0,4,0,0">
+                                    <ComboBoxItem Content="Écran seul" IsSelected="True"/>
+                                    <ComboBoxItem Content="Écran + micro"/>
+                                    <ComboBoxItem Content="Écran + audio téléphone"/>
+                                    <ComboBoxItem Content="Écran + micro + audio système"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Format" Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                                <ComboBox x:Name="CmbFormat" Margin="0,4,0,0">
+                                    <ComboBoxItem Content="MP4" IsSelected="True"/>
+                                    <ComboBoxItem Content="MKV"/>
+                                    <ComboBoxItem Content="MOV"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="BtnStartMirror" Content="▶ Démarrer la projection"
+                                    Style="{StaticResource RamcastButton}" Margin="0,0,10,0" Click="BtnStartMirror_Click"/>
+                            <Button x:Name="BtnStopMirror" Content="■ Arrêter" Style="{StaticResource RamcastButton}"
+                                    Margin="0,0,10,0" Click="BtnStopMirror_Click" IsEnabled="False"/>
+                            <Button x:Name="BtnFullscreen" Content="⛶ Plein écran" Style="{StaticResource RamcastButton}"
+                                    Margin="0,0,10,0" Click="BtnFullscreen_Click"/>
+                            <Button x:Name="BtnScreenshot" Content="📷 Capture" Style="{StaticResource RamcastButton}"
+                                    Margin="0,0,10,0" Click="BtnScreenshot_Click"/>
+                            <Button x:Name="BtnRecord" Content="⏺ Enregistrer" Style="{StaticResource RamcastButton}"
+                                    Click="BtnRecord_Click"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="StatusText" Text="Prêt." Margin="0,10,0,0"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

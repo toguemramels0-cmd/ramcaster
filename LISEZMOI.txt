@@ -1,0 +1,7 @@
+1. Créez un dépôt GitHub (privé ou public) et envoyez-y TOUT le contenu de ce dossier
+   (y compris le dossier caché .github).
+2. Onglet "Actions" > "Build RAMCAST" > attendez ~5-10 min (coche verte).
+3. Ouvrez l'exécution > section "Artifacts" : téléchargez
+   - RAMCAST_Setup  (installateur)
+   - RAMCAST_Portable (version sans installation)
+Relance manuelle : Actions > Build RAMCAST > Run workflow.
